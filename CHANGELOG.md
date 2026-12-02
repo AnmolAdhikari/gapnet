@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (2026-12-02)
+
+More power to find real gaps, with the same protection against false ones.
+
+* **Fix:** with exactly two groups, each feature's gap was tested twice in the Holm correction
+  ("A differs from overall" and "B differs from overall" are the same hypothesis), which made the
+  tests twice as strict as intended. Each feature is now counted once.
+* **Default ensemble size is now 20 models (was 10).** Uncertainty is estimated from 19 instead of
+  9 degrees of freedom, which lowers the bar a real gap must clear. Fitting takes about twice as
+  long; pass `n_models=10` for the old behaviour.
+* New real-data example (`examples/student_performance.py`, UCI Student Performance data) and
+  reproducible benchmarks (`benchmarks/`).
+
 ## 0.1.1 (2026-12-02)
 
 * Correct minimum versions: `numpy>=2.0` and `pandas>=2.2` (current Keras 3 requires NumPy 2).

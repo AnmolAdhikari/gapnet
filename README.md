@@ -34,12 +34,13 @@ print(model.summary())
 Real output:
 
 ```text
-GapNet: 4 features x 4 groups of 'region' (binary, 10-model ensemble, effects in log-odds)
-[GAP] baseline: otherwise identical people in 'Mountain' score lower (gap -0.85, 95% CI -1.08 to -0.62)
-[GAP] distance_km: effect is 2.2x stronger in 'Hill' (-0.72 vs -0.33 overall; gap -0.39, 95% CI -0.57 to -0.21)
-[GAP] income: effect is 1.6x stronger in 'Mountain' (+1.28 vs +0.78 overall; gap +0.49, 95% CI +0.24 to +0.75)
-[GAP] distance_km: effect is weak or absent in 'Valley' (+0.16 vs -0.33 overall; gap +0.49, 95% CI +0.24 to +0.75)
-[GAP] baseline: otherwise identical people in 'Hill' score higher (gap +0.17, 95% CI +0.08 to +0.27)
+GapNet: 4 features x 4 groups of 'region' (binary, 20-model ensemble, effects in log-odds)
+[GAP] baseline: otherwise identical people in 'Mountain' score lower (gap -0.81, 95% CI -1.08 to -0.54)
+[GAP] distance_km: effect is 2.2x stronger in 'Hill' (-0.70 vs -0.33 overall; gap -0.38, 95% CI -0.51 to -0.25)
+[GAP] income: effect is 1.7x stronger in 'Mountain' (+1.29 vs +0.78 overall; gap +0.51, 95% CI +0.23 to +0.79)
+[GAP] baseline: otherwise identical people in 'Hill' score higher (gap +0.17, 95% CI +0.07 to +0.27)
+[GAP] distance_km: effect is weak or absent in 'Terai' (-0.07 vs -0.33 overall; gap +0.26, 95% CI +0.10 to +0.42)
+[GAP] distance_km: effect is weak or absent in 'Valley' (+0.14 vs -0.33 overall; gap +0.47, 95% CI +0.18 to +0.76)
 [SAME] no evidence of a gap for: parent_edu, female
 ```
 
@@ -69,7 +70,7 @@ prediction = bias + b_g + Σ_j [ f_j(x_j) + δ_j(x_j, g) ]
   group, and learns how that group's effect curve differs.
 * **Shrinkage**: a penalty pulls gaps towards zero unless the data clearly supports them, much as
   multilevel (random-effects) models do, so small groups don't produce imaginary gaps.
-* **Uncertainty**: a bootstrap ensemble (10 models by default, each with early stopping on its
+* **Uncertainty**: a bootstrap ensemble (20 models by default, each with early stopping on its
   out-of-bag rows) gives every effect and gap a 95% interval.
 * **Testing**: each gap gets a Student-t test across the ensemble, with Holm correction over all
   features and groups. A reversal is only reported when the group's own effect passes the same bar.
@@ -96,6 +97,31 @@ the test suite.
 | Logistic regression | 0.745 | No |
 | MLP, 2 x 64 (scikit-learn, black box) | 0.755 | No |
 | **GapNet** | **0.753** | **Yes, with CIs and tests** |
+
+## Real data: two Portuguese schools
+
+[`examples/student_performance.py`](examples/student_performance.py) uses the public UCI
+Student Performance data (649 students, CC BY 4.0). At one school (MS) 70% of students pass the
+Portuguese course; at the other (GP) 92% do. MS also has far more rural students (53% vs 18%).
+Is MS behind because its students differ, or because the same student does worse there?
+
+```python
+model = GapNet(group="school").fit(df, target="passed")
+print(model.summary())
+```
+
+```text
+GapNet: 12 features x 2 groups of 'school' (binary, 20-model ensemble, effects in log-odds)
+[GAP] baseline: otherwise identical people in 'GP' score higher (gap +0.71, 95% CI +0.53 to +0.90)
+[GAP] baseline: otherwise identical people in 'MS' score lower (gap -1.34, 95% CI -1.69 to -0.98)
+[SAME] no evidence of a gap for: failures, higher, studytime, absences, Medu, Fedu, traveltime, internet, schoolsup, goout, age, female
+```
+
+Past failures, plans for higher education, study time and the rest matter the same at both
+schools, but the same student is less likely to pass at MS. A standard logistic regression agrees
+(MS vs GP: -2.00 log-odds, 95% CI -2.60 to -1.39; gapnet's difference is 2.05).
+
+![School gaps](https://raw.githubusercontent.com/AnmolAdhikari/gapnet/main/docs/student_school_gaps.png)
 
 ## What `gaps()` reports
 
@@ -134,7 +160,7 @@ os.environ["KERAS_BACKEND"] = "jax"      # or "tensorflow" / "torch"
 ## Options
 
 ```python
-GapNet(group, task="auto", n_models=10, hidden=(32, 32), gap_hidden=16, embed_dim=4,
+GapNet(group, task="auto", n_models=20, hidden=(32, 32), gap_hidden=16, embed_dim=4,
        gap_penalty=0.03, epochs=300, batch_size=256, learning_rate=3e-3, patience=20,
        random_state=0, verbose=0)
 ```
