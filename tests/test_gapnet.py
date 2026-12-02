@@ -266,3 +266,22 @@ def test_n_models_validation():
     df = make_example(n=300, seed=1)
     with pytest.raises(ValueError, match="at least 2"):
         GapNet(group="region", n_models=1).fit(df, target="passed")
+
+
+def test_two_groups_counts_each_feature_once_in_holm():
+    df = make_example(n=1500, seed=4)
+    df = df[df["region"].isin(["Hill", "Terai"])]
+    m = GapNet(group="region", **FAST).fit(df, target="passed")
+    tab = m.gaps(show="all")
+    # both rows of a feature are the same hypothesis: identical raw and adjusted p-values
+    per_feature = tab.groupby("feature")
+    for col in ("p", "p_adj"):
+        spread = per_feature[col].max() - per_feature[col].min()
+        assert (spread < 1e-9).all()
+    first = tab[tab["group"] == m.groups_[0]].set_index("feature")
+    expected = _holm(first["p"].to_numpy())
+    np.testing.assert_allclose(first["p_adj"].to_numpy(), expected)
+
+
+def test_default_ensemble_size_is_20():
+    assert GapNet(group="g").n_models == 20
