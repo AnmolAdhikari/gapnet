@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { backend: jax, python: "3.10", install: "jax==0.4.30", pins: "pandas==2.0.* numpy<2" }
+          - { backend: torch, python: "3.10", install: "torch --index-url https://download.pytorch.org/whl/cpu", pins: "pandas==2.0.* numpy<2" }
           - { backend: jax, python: "3.13", install: "jax", pins: "" }
           - { backend: tensorflow, python: "3.12", install: "tensorflow-cpu", pins: "" }
           - { backend: torch, python: "3.12", install: "torch --index-url https://download.pytorch.org/whl/cpu", pins: "" }
