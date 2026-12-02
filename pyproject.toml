@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gapnet"
+dynamic = ["version"]
+description = "An interpretable neural network that finds how feature effects differ between groups (Keras 3: TensorFlow, PyTorch or JAX)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Anmol Adhikari", email = "anmoladhikari03@gmail.com" }]
+keywords = [
+    "neural-network", "interpretable-machine-learning", "explainable-ai", "xai", "keras", "tensorflow",
+    "pytorch", "jax", "heterogeneous-effects", "fairness", "inequality", "education", "pandas",
+    "neural-additive-models",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Typing :: Typed",
+]
+dependencies = ["keras>=3.4", "pandas>=2.0", "numpy>=1.23"]
+
+[project.optional-dependencies]
+tensorflow = ["tensorflow>=2.16"]
+torch = ["torch>=2.1"]
+jax = ["jax>=0.4.20"]
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=7", "build", "twine", "ruff", "matplotlib>=3.7"]
+
+[project.urls]
+Homepage = "https://github.com/AnmolAdhikari/gapnet"
+Issues = "https://github.com/AnmolAdhikari/gapnet/issues"
+Changelog = "https://github.com/AnmolAdhikari/gapnet/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/gapnet/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gapnet"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
