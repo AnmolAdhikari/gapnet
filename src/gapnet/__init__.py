@@ -11,5 +11,5 @@ Built on Keras 3, so it runs on TensorFlow, PyTorch or JAX.
 from ._core import GapNet
 from ._data import make_example
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 __all__ = ["GapNet", "make_example", "__version__"]

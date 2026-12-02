@@ -127,7 +127,7 @@ class GapNet:
         0 silent, 1 one line per ensemble member.
     """
 
-    def __init__(self, group, task="auto", n_models=10, hidden=(32, 32), gap_hidden=16, embed_dim=4,
+    def __init__(self, group, task="auto", n_models=20, hidden=(32, 32), gap_hidden=16, embed_dim=4,
                  gap_penalty=0.03, epochs=300, batch_size=256, learning_rate=3e-3, patience=20,
                  random_state=0, verbose=0):
         self.group = group
@@ -501,7 +501,15 @@ class GapNet:
         for j, c in enumerate(self.columns_):
             add(c.name, eff[:, :, j])
         df = pd.DataFrame(rows)
-        df["p_adj"] = _holm(df["p"].fillna(1.0).to_numpy())
+        p_all = df["p"].fillna(1.0).to_numpy()
+        if len(self.groups_) == 2:
+            # With two groups, "A differs from overall" and "B differs from overall" are the same
+            # hypothesis (the gaps are exact multiples of each other), so count each feature once.
+            first = (df["group"] == self.groups_[0]).to_numpy()
+            adj_first = dict(zip(df.loc[first, "feature"], _holm(p_all[first]), strict=True))
+            df["p_adj"] = df["feature"].map(adj_first).to_numpy()
+        else:
+            df["p_adj"] = _holm(p_all)
         df["significant"] = df["p_adj"] < alpha
         same_sign = np.sign(df["effect"]) == np.sign(df["overall"])
         usable = same_sign & (df["overall"].abs() > 1e-9) & (df["feature"] != "(baseline)")
