@@ -32,7 +32,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Typing :: Typed",
 ]
-dependencies = ["keras>=3.4", "pandas>=2.0", "numpy>=1.23"]
+dependencies = ["keras>=3.4", "pandas>=2.2", "numpy>=2.0"]
 
 [project.optional-dependencies]
 tensorflow = ["tensorflow>=2.16"]

@@ -168,7 +168,7 @@ control.
 If you use gapnet in research, please cite:
 
 ```
-Adhikari, A. (2026). gapnet: an interpretable neural network for group-specific effects (v0.1.0).
+Adhikari, A. (2026). gapnet: an interpretable neural network for group-specific effects (v0.1.1).
 https://github.com/AnmolAdhikari/gapnet
 ```
 
