@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.backend }} / py${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { backend: jax, python: "3.10", install: "jax==0.4.30", pins: "pandas==2.0.* numpy<2" }
+          - { backend: jax, python: "3.13", install: "jax", pins: "" }
+          - { backend: tensorflow, python: "3.12", install: "tensorflow-cpu", pins: "" }
+          - { backend: torch, python: "3.12", install: "torch --index-url https://download.pytorch.org/whl/cpu", pins: "" }
+    env:
+      KERAS_BACKEND: ${{ matrix.backend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install ${{ matrix.install }}
+      - run: pip install -e ".[dev]"
+      - name: Pin oldest supported pandas/numpy
+        if: matrix.pins != ''
+        env:
+          PINS: ${{ matrix.pins }}
+        run: |
+          set -f
+          pip install $PINS
+      - run: ruff check .
+      - run: pytest
